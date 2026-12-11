@@ -118,7 +118,7 @@ class BeneficiaryTypeController @Inject() (
           case BeneficiaryType.Trust if userAnswers.get(BeneficiaryTrustNamePage(index)).isEmpty =>
             routes.BeneficiaryTrustNameController.onPageLoad(srn, index, CheckMode)
           case _ =>
-            controllers.routes.CheckYourAnswersController.onPageLoad(srn)
+            routes.ChangeBeneficiaryDetailsController.onPageLoad(srn, index)
         }
     }
 }

@@ -61,5 +61,23 @@ class BeneficiaryInterestPayableControllerSpec extends SpecBase {
         redirectLocation(result).value mustBe routes.BeneficiaryListController.onPageLoad(srn).url
       }
     }
+
+    "must save the amount and follow the next page in check mode" in {
+      val savedAnswers = answers.set(BeneficiaryInterestPayablePage(testIndex), BigDecimal("12.34")).success.value
+      val service = mock[UserAnswersService]
+      when(service.set(any())(using any(), any())).thenReturn(Future.successful(Right(savedAnswers)))
+      val app = applicationBuilder(Some(answers), usesSession = true)
+        .overrides(bind[UserAnswersService].toInstance(service))
+        .build()
+      running(app) {
+        val result = route(
+          app,
+          FakeRequest(POST, routes.BeneficiaryInterestPayableController.onSubmit(srn, testIndex, CheckMode).url)
+            .withFormUrlEncodedBody("value" -> "12.34")
+        ).value
+        status(result) mustBe SEE_OTHER
+        redirectLocation(result).value mustBe routes.ChangeBeneficiaryDetailsController.onPageLoad(srn, testIndex).url
+      }
+    }
   }
 }

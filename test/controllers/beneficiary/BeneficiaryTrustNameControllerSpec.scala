@@ -115,7 +115,7 @@ class BeneficiaryTrustNameControllerSpec extends SpecBase {
             case NormalMode =>
               routes.BeneficiaryNameController.onPageLoad(srn, NormalMode, testIndex, BeneficiaryTrust).url
             case CheckMode =>
-              controllers.routes.CheckYourAnswersController.onPageLoad(srn).url
+              routes.ChangeBeneficiaryDetailsController.onPageLoad(srn, testIndex).url
           }
 
           status(result) mustEqual SEE_OTHER

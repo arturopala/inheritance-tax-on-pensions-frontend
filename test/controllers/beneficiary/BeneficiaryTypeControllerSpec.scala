@@ -254,7 +254,7 @@ class BeneficiaryTypeControllerSpec extends SpecBase {
       }
     }
 
-    "must redirect to the CYA page when trust submitted in CheckMode and the trust name is present" in {
+    "must redirect to the change beneficiary details page when trust submitted in CheckMode and the trust name is present" in {
 
       val userAnswers = emptyUserAnswers
         .set(BeneficiaryTrustNamePage(testIndex), trustName)
@@ -278,8 +278,8 @@ class BeneficiaryTypeControllerSpec extends SpecBase {
         val result = route(application, request).value
 
         status(result) mustEqual SEE_OTHER
-        redirectLocation(result).value mustEqual controllers.routes.CheckYourAnswersController
-          .onPageLoad(srn)
+        redirectLocation(result).value mustEqual routes.ChangeBeneficiaryDetailsController
+          .onPageLoad(srn, testIndex)
           .url
       }
     }

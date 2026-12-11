@@ -1,0 +1,58 @@
+@*
+ * Copyright 2025 HM Revenue & Customs
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *@
+
+@import components.PageHeading
+@import models.SchemeId.Srn
+@import viewmodels.govuk.summarylist.FluentSummaryList
+
+@this(
+    layout: templates.Layout,
+    formHelper: FormWithCSRF,
+    pageHeading: PageHeading,
+    govukSummaryList: GovukSummaryList,
+    govukButton: GovukButton
+)
+
+@(srn: Srn, beneficiaryList: SummaryList, continueRoute: Option[Call], beneficiaryName: String)(implicit request: Request[?], messages: Messages)
+
+@layout(pageTitle = titleNoForm(messages("changeBeneficiaryDetails.title"))) {
+
+    @formHelper(action = controllers.beneficiary.routes.ChangeBeneficiaryDetailsController.onSubmit(srn), Symbol("autoComplete") -> "off") {
+
+        @pageHeading(messages("changeBeneficiaryDetails.heading", beneficiaryName))
+
+        @if(beneficiaryList.rows.nonEmpty) {
+            @govukSummaryList(beneficiaryList)
+        }
+
+        @if(continueRoute.isDefined) {
+            <div class="govuk-button-group">
+                @govukButton(
+                    Button(
+                        content = Text(messages("continueAddingDetails.heading")),
+                        href = Some(continueRoute.get.url)
+                    )
+                )
+            </div>
+        } else {
+            <div class="govuk-button-group">
+                @govukButton(
+                    ButtonViewModel(messages("site.saveAndContinue"))
+                )
+            </div>
+        }
+    }
+}

@@ -190,7 +190,7 @@ class BeneficiaryNameControllerSpec extends BeneficiarySpecBase {
       }
     }
 
-    "must redirect to the CYA page when valid beneficiary data is submitted in CheckMode and the NINO question is answered" in {
+    "must redirect to the change beneficiary details page when valid beneficiary data is submitted in CheckMode and the NINO question is answered" in {
 
       val userAnswers = emptyUserAnswers.set(BeneficiaryHasNinoPage(testIndex), true).success.value
       val mockConnector = mock[InheritanceTaxOnPensionsConnector]
@@ -214,8 +214,8 @@ class BeneficiaryNameControllerSpec extends BeneficiarySpecBase {
         val result = route(application, request).value
 
         status(result) mustEqual SEE_OTHER
-        redirectLocation(result).value mustEqual routes.CheckYourAnswersController
-          .onPageLoad(srn)
+        redirectLocation(result).value mustEqual controllers.beneficiary.routes.ChangeBeneficiaryDetailsController
+          .onPageLoad(srn, testIndex)
           .url
       }
     }

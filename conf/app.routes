@@ -199,3 +199,7 @@ POST        /:srn/change-who-represents-estate          controllers.WhoRepresent
 
 GET         /:srn/delete-draft-report                     controllers.DeleteDraftReportController.onPageLoad(srn: Srn)
 POST        /:srn/delete-draft-report                     controllers.DeleteDraftReportController.onSubmit(srn: Srn)
+
+GET         /:srn/change-beneficiary-details/$index<[1-2]?[0-9]>        controllers.beneficiary.ChangeBeneficiaryDetailsController.onPageLoad(srn: Srn, index: Int)
+GET         /:srn/continue-changing-beneficiary-details/$index<[1-2]?[0-9]>        controllers.beneficiary.ChangeBeneficiaryDetailsController.onPageLoadContinue(srn: Srn, index: Int)
+GET         /:srn/change-beneficiary-details      controllers.beneficiary.ChangeBeneficiaryDetailsController.onSubmit(srn: Srn)

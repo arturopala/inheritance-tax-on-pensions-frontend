@@ -155,6 +155,11 @@ object CheckYourAnswersHelper {
       .find(_.isUnanswered(userAnswers))
       .map(_.call)
 
+  def findBeneficiaryPageToContinue(userAnswers: UserAnswers, srn: Srn, index: Int): Option[Call] =
+    getBeneficiaryPages(srn, index)
+      .find(_.isUnanswered(userAnswers))
+      .map(_.call)
+
   private def getDeceasedPages(srn: Srn) =
     Seq(
       ContinuationPage(

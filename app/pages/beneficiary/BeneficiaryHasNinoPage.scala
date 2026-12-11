@@ -18,6 +18,9 @@ package pages.beneficiary
 
 import pages.QuestionPage
 import play.api.libs.json.JsPath
+import models.UserAnswers
+
+import scala.util.Try
 
 case class BeneficiaryHasNinoPage(index: Int) extends QuestionPage[Boolean] {
 
@@ -25,4 +28,11 @@ case class BeneficiaryHasNinoPage(index: Int) extends QuestionPage[Boolean] {
     (JsPath \ "beneficiaries")(index) \ toString
 
   override def toString: String = "hasNino"
+
+  override def cleanup(value: Option[Boolean], userAnswers: UserAnswers): Try[UserAnswers] =
+    value match {
+      case Some(true) => userAnswers.remove(BeneficiaryNoNinoReasonPage(index))
+      case Some(false) => userAnswers.remove(BeneficiaryNinoPage(index))
+      case _ => super.cleanup(value, userAnswers)
+    }
 }

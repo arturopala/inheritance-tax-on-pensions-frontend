@@ -99,6 +99,6 @@ class BeneficiaryNinoController @Inject() (
         routes.BeneficiaryAddressController.start(srn, index, CheckMode)
       case CheckMode if answers.get(BeneficiaryIhtPayablePage(index)).isEmpty =>
         routes.BeneficiaryIhtPayableController.onPageLoad(srn, index, CheckMode)
-      case CheckMode => controllers.routes.CheckYourAnswersController.onPageLoad(srn)
+      case CheckMode => routes.ChangeBeneficiaryDetailsController.onPageLoad(srn, index)
     }
 }

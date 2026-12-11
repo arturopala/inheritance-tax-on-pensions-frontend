@@ -52,6 +52,6 @@ case class BeneficiaryIhtPayableEntry(index: Int) extends CurrencyEntry {
       case NormalMode => routes.BeneficiaryInterestPayableController.onPageLoad(srn, index, NormalMode)
       case CheckMode if answers.get(BeneficiaryInterestPayablePage(index)).isEmpty =>
         routes.BeneficiaryInterestPayableController.onPageLoad(srn, index, CheckMode)
-      case CheckMode => controllers.routes.CheckYourAnswersController.onPageLoad(srn)
+      case CheckMode => routes.ChangeBeneficiaryDetailsController.onPageLoad(srn, index)
     }
 }

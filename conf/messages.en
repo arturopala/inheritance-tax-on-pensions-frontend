@@ -546,3 +546,6 @@ duplicateSubmissionError.startAgain.guidance = Try using the service again in a 
 duplicateSubmissionError.startAgain.answersSaved = Your answers might of been submitted or will have been saved and be available for 30 days.
 duplicateSubmissionError.startAgain.reportProblem.prefix = You can also
 duplicateSubmissionError.startAgain.reportProblem.link = report an ongoing problem with this service
+
+changeBeneficiaryDetails.title = Change beneficiary''s details
+changeBeneficiaryDetails.heading = Change {0}'''s details
