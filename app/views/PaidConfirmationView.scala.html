@@ -1,0 +1,92 @@
+@*
+ * Copyright 2026 HM Revenue & Customs
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *@
+
+@import components._
+@import models.SchemeId.Srn
+
+@this(
+        layout: templates.Layout,
+        govukPanel: GovukPanel,
+        paragraph: Paragraph,
+        strongPanelText: StrongPanelText,
+        subHeading: SubHeading,
+        linkWithVisitedState: LinkWithVisitedState,
+        bulletList: BulletList
+)
+
+@(paymentReference: String, srn: Srn, schemeDashboardUrl: String, submissionDate: String, schemeName: String, fbNumber: String)(implicit request: Request[?], messages: Messages)
+
+@panelContent = {
+@paragraph(
+content = HtmlContent(HtmlFormat.fill(Seq(
+Html(messages("confirmation.panel.body.reference")),
+strongPanelText(paymentReference)
+))),
+classes = "govuk-!-margin-bottom-0"
+)
+}
+
+@layout(pageTitle = titleNoForm(messages("paidConfirmation.title"))) {
+
+@govukPanel(Panel(
+title = Text(messages("paidConfirmation.heading")),
+content = HtmlContent(panelContent)
+))
+
+@paragraph(
+content = HtmlContent(linkWithVisitedState(
+id = "save-or-print-link",
+text = messages("confirmation.save.or.print"),
+href = controllers.routes.ViewPaidSubmissionReportController.onViewPaid(srn, fbNumber).url
+))
+)
+
+@subHeading(messages("paidConfirmation.payment.details"))
+
+@paragraph(messages("paidConfirmation.payment.details.description", submissionDate))
+
+@paragraph(messages("confirmation.information.pretext"))
+
+@bulletList(Seq(
+HtmlContent(HtmlFormat.fill(Seq(
+Html(messages("paidConfirmation.progress.guidance")),
+linkWithVisitedState(
+id = "progress-link",
+text = messages("confirmation.progress.guidance.usecase1.link.text"),
+href = controllers.routes.SubmissionListController.onPageLoad(srn).url
+)
+))),
+HtmlContent(HtmlFormat.fill(Seq(
+Html(messages("confirmation.progress.guidance.usecase2")),
+linkWithVisitedState(
+id = "progress-link-2",
+text = messages("confirmation.progress.guidance.usecase2.link.text", schemeName),
+href = schemeDashboardUrl
+)
+)))
+))
+
+@paragraph(
+content = HtmlContent(HtmlFormat.fill(Seq(
+linkWithVisitedState(
+id = "feedback-link",
+text = messages("confirmation.feedback"),
+href = controllers.auth.routes.AuthController.signOut().url
+),
+Html(messages("confirmation.feedback.append"))
+)))
+)
+}

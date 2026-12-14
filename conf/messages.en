@@ -531,6 +531,11 @@ representativeType.shortName.01 = PPR
 representativeType.fullName.02 = personal representative (PR)
 representativeType.fullName.01 = prospective personal representative (PPR)
 
+paidConfirmation.title = Inheritance Tax paid
+paidConfirmation.heading = Inheritance Tax paid
+paidConfirmation.payment.details = Payment details
+paidConfirmation.payment.details.description = You submitted your report on {0} and paid the Inheritance Tax to HMRC.
+paidConfirmation.progress.guidance = check the progress of your reports on the
 deleteDraftReport.title = Are you sure you want to delete the draft report for the deceased
 deleteDraftReport.heading = Are you sure you want to delete the draft report for {0}?
 deleteDraftReport.error.required = Select Yes or No

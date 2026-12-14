@@ -17,18 +17,20 @@
 package controllers
 
 import services.{LockService, ReportRetrievalService}
+import utils.DateTimeFormats
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
-import pages.{IHTPaymentReferencePage, PaymentNoticeDatePage}
+import pages.{IHTPaymentReferencePage, PaymentNoticeDatePage, SubmissionDatePage}
 import config.{Constants, FrontendAppConfig}
 import config.Constants._
 import controllers.actions._
 import models.UserAnswers
 import play.api.i18n.MessagesApi
-import views.html.ConfirmationView
+import views.html.{ConfirmationView, PaidConfirmationView}
 import models.SchemeId.Srn
 
 import scala.concurrent.{ExecutionContext, Future}
 
+import java.time.ZoneOffset
 import javax.inject.Inject
 
 class ConfirmationController @Inject() (
@@ -39,6 +41,7 @@ class ConfirmationController @Inject() (
   val controllerComponents: MessagesControllerComponents,
   appConfig: FrontendAppConfig,
   view: ConfirmationView,
+  paidConfirmationView: PaidConfirmationView,
   reportRetrievalService: ReportRetrievalService,
   lockService: LockService
 )(implicit ec: ExecutionContext)
@@ -106,6 +109,44 @@ class ConfirmationController @Inject() (
 
             case Left(_) =>
               logAndJourneyRecovery("Unable to retrieve submitted report")
+          }
+      }
+
+  def onViewPaid(srn: Srn, fbNumber: String): Action[AnyContent] =
+    identify
+      .andThen(allowAccess(srn))
+      .async { implicit request =>
+        reportRetrievalService
+          .getReportByFbNumber(fbNumber)
+          .map {
+            case Right(response) =>
+              val confirmationDetails = for {
+                userAnswers <- response.json.validate[UserAnswers].asOpt
+                paymentReference <- userAnswers.get(IHTPaymentReferencePage)
+                submissionDate <- userAnswers.get(SubmissionDatePage)
+              } yield (paymentReference, submissionDate)
+
+              confirmationDetails match {
+                case Some((paymentReference, submissionDate)) =>
+                  Ok(
+                    paidConfirmationView(
+                      paymentReference,
+                      srn,
+                      appConfig.schemeDashboardUrl(srn, request.pensionSchemeId),
+                      submissionDate
+                        .atZone(ZoneOffset.UTC)
+                        .toLocalDate
+                        .format(DateTimeFormats.dateTimeFormat()(using messagesApi.preferred(request).lang)),
+                      request.schemeDetails.schemeName,
+                      fbNumber
+                    )
+                  )
+                case None =>
+                  logAndJourneyRecovery("Unable to show paid report confirmation page")
+              }
+
+            case Left(_) =>
+              logAndJourneyRecovery("Unable to retrieve paid report")
           }
       }
 

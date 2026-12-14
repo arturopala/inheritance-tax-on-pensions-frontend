@@ -89,7 +89,7 @@ class PaidReportsControllerSpec extends SpecBase {
               .url
             document
               .select("tbody td a")
-              .attr("href") mustBe routes.ViewPaidSubmissionReportController
+              .attr("href") mustBe routes.ConfirmationController
               .onViewPaid(srn, paidReport.fbNumber.value)
               .url
             document.select("#value").size() mustBe 1

@@ -96,6 +96,7 @@ POST        /:srn/pspDeclaration                         controllers.PspDeclarat
 GET         /:srn/ihtp-report-submitted                     controllers.ConfirmationController.onPageLoad(srn: Srn)
 GET         /:srn/ihtp-report-submitted/change/:fbNumber    controllers.ConfirmationController.onChange(srn: Srn, fbNumber: String)
 GET         /:srn/ihtp-report-submitted/view/:fbNumber      controllers.ConfirmationController.onViewSubmitted(srn: Srn, fbNumber: String)
+GET         /:srn/inheritance-tax-paid/:fbNumber            controllers.ConfirmationController.onViewPaid(srn: Srn, fbNumber: String)
 
 GET         /:srn/pr-submit-payment-notice               controllers.DidPrSubmitController.onPageLoad(srn: Srn, mode: Mode = NormalMode)
 POST        /:srn/pr-submit-payment-notice               controllers.DidPrSubmitController.onSubmit(srn: Srn, mode: Mode = NormalMode)
