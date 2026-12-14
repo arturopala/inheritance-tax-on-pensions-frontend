@@ -16,10 +16,10 @@
 
 package controllers
 
-import services.{LockService, ReportRetrievalService, SubmissionListService}
+import services.{LockService, ReportRetrievalService}
 import utils.DateTimeFormats
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
-import pages.{IHTPaymentReferencePage, PaymentNoticeDatePage}
+import pages.{IHTPaymentReferencePage, PaymentNoticeDatePage, SubmissionDatePage}
 import config.{Constants, FrontendAppConfig}
 import config.Constants._
 import controllers.actions._
@@ -30,8 +30,7 @@ import models.SchemeId.Srn
 
 import scala.concurrent.{ExecutionContext, Future}
 
-import java.time.{LocalDate, ZoneOffset}
-import java.time.format.DateTimeFormatter
+import java.time.ZoneOffset
 import javax.inject.Inject
 
 class ConfirmationController @Inject() (
@@ -44,8 +43,7 @@ class ConfirmationController @Inject() (
   view: ConfirmationView,
   paidConfirmationView: PaidConfirmationView,
   reportRetrievalService: ReportRetrievalService,
-  lockService: LockService,
-  submissionListService: SubmissionListService
+  lockService: LockService
 )(implicit ec: ExecutionContext)
     extends IhtpBaseController {
 
@@ -118,18 +116,14 @@ class ConfirmationController @Inject() (
     identify
       .andThen(allowAccess(srn))
       .async { implicit request =>
-        submissionListService
-          .getSubmissionList(
-            dateFrom = LocalDate.now().minusMonths(2).format(DateTimeFormatter.ISO_LOCAL_DATE),
-            dateTo = LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE)
-          )
+        reportRetrievalService
+          .getReportByFbNumber(fbNumber)
           .map {
             case Right(response) =>
               val confirmationDetails = for {
-                report <- response.ihtNoticeOverviewResponse.ihtNoticeDetails
-                  .find(report => report.fbNumber.contains(fbNumber) && report.ihtStatus == "Allocated")
-                paymentReference <- report.ihtPaymentReference
-                submissionDate <- report.submissionDate
+                userAnswers <- response.json.validate[UserAnswers].asOpt
+                paymentReference <- userAnswers.get(IHTPaymentReferencePage)
+                submissionDate <- userAnswers.get(SubmissionDatePage)
               } yield (paymentReference, submissionDate)
 
               confirmationDetails match {

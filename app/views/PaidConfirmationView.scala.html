@@ -18,13 +18,13 @@
 @import models.SchemeId.Srn
 
 @this(
-layout: templates.Layout,
-govukPanel: GovukPanel,
-paragraph: Paragraph,
-strongPanelText: StrongPanelText,
-subHeading: SubHeading,
-linkWithVisitedState: LinkWithVisitedState,
-bulletList: BulletList
+        layout: templates.Layout,
+        govukPanel: GovukPanel,
+        paragraph: Paragraph,
+        strongPanelText: StrongPanelText,
+        subHeading: SubHeading,
+        linkWithVisitedState: LinkWithVisitedState,
+        bulletList: BulletList
 )
 
 @(paymentReference: String, srn: Srn, schemeDashboardUrl: String, submissionDate: String, schemeName: String, fbNumber: String)(implicit request: Request[?], messages: Messages)

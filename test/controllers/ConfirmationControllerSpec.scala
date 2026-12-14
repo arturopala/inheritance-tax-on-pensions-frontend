@@ -17,9 +17,9 @@
 package controllers
 
 import play.api.test.FakeRequest
-import services.{LockService, SubmissionListService}
+import services.LockService
 import connectors.InheritanceTaxOnPensionsConnector
-import pages.{IHTPaymentReferencePage, PaymentNoticeDatePage}
+import pages.{IHTPaymentReferencePage, PaymentNoticeDatePage, SubmissionDatePage}
 import play.api.inject.bind
 import views.html.{ConfirmationView, PaidConfirmationView}
 import base.SpecBase
@@ -43,21 +43,7 @@ class ConfirmationControllerSpec extends SpecBase {
   val formattedDate: String = testPaymentNoticeDate.plusDays(35).format(DateTimeFormatter.ofPattern("d MMM yyyy"))
   val needToPay: String = "10,000.00"
 
-  private val paidReport = IhtpOverviewReport(
-    uuid = Some(testUuid),
-    fbNumber = Some(testFormBundleNumber),
-    submissionDate = Some(Instant.parse("2026-04-10T16:12:49Z")),
-    dateNoticeReceived = Some(testPaymentNoticeDate),
-    paymentDueDate = Some(testPaymentNoticeDate.plusDays(35)),
-    ihtVersion = "001",
-    inheritanceTaxReference = inheritanceTaxReference,
-    ihtPaymentReference = Some(paymentReference),
-    firstForename = Some("Firstname"),
-    surname = Some("Surname"),
-    nino = None,
-    ihtStatus = "Allocated",
-    allocatedDate = None
-  )
+  private val submissionDate: Instant = Instant.parse("2026-04-10T16:12:49Z")
 
   "Confirmation Controller" - {
 
@@ -168,20 +154,32 @@ class ConfirmationControllerSpec extends SpecBase {
     }
 
     "must return OK and the correct confirmation view for a paid report" in {
-      val service = mock[SubmissionListService]
+      val userAnswers = emptyUserAnswers
+        .set(IHTPaymentReferencePage, paymentReference)
+        .success
+        .value
+        .set(SubmissionDatePage, submissionDate)
+        .success
+        .value
+
+      val mockInheritanceTaxOnPensionsConnector = mock[InheritanceTaxOnPensionsConnector]
+
       when(
-        service.getSubmissionList(any(), any(), any())(using any(), any())
+        mockInheritanceTaxOnPensionsConnector.getReportByFbNumber(any(), any(), any(), any(), any(), any())(using any())
       )
-        .thenReturn(Future.successful(Right(IhtpOverviewResponse(IhtpOverviewSuccess(Seq(paidReport))))))
+        .thenReturn(Future.successful(Right(HttpResponse(OK, Json.toJson(userAnswers).toString))))
 
       val application = applicationBuilder(userAnswers = None, usesSession = true)
         .overrides(
-          bind[SubmissionListService].toInstance(service)
+          bind[InheritanceTaxOnPensionsConnector].toInstance(mockInheritanceTaxOnPensionsConnector)
         )
         .build()
 
       running(application) {
-        val request = FakeRequest(GET, routes.ConfirmationController.onViewPaid(testSrn, testFormBundleNumber).url)
+        val request = FakeRequest(
+          GET,
+          routes.ConfirmationController.onViewPaid(testSrn, testFormBundleNumber).url
+        )
 
         val result = route(application, request).value
 
@@ -227,15 +225,15 @@ class ConfirmationControllerSpec extends SpecBase {
     }
 
     "must redirect to journey recovery when paid report retrieval fails" in {
-      val service = mock[SubmissionListService]
+      val mockInheritanceTaxOnPensionsConnector = mock[InheritanceTaxOnPensionsConnector]
 
-      when(service.getSubmissionList(any(), any(), any())(using any(), any()))
-        .thenReturn(
-          Future.successful(Left(UpstreamErrorResponse("failed", INTERNAL_SERVER_ERROR)))
-        )
+      when(
+        mockInheritanceTaxOnPensionsConnector.getReportByFbNumber(any(), any(), any(), any(), any(), any())(using any())
+      )
+        .thenReturn(Future.successful(Left(UpstreamErrorResponse("failed", INTERNAL_SERVER_ERROR))))
 
       val application = applicationBuilder(userAnswers = None, usesSession = true)
-        .overrides(bind[SubmissionListService].toInstance(service))
+        .overrides(bind[InheritanceTaxOnPensionsConnector].toInstance(mockInheritanceTaxOnPensionsConnector))
         .build()
 
       running(application) {
@@ -251,16 +249,21 @@ class ConfirmationControllerSpec extends SpecBase {
       }
     }
 
-    "must redirect to journey recovery when no matching paid report is found" in {
-      val service = mock[SubmissionListService]
+    "must redirect to journey recovery when the submission date is missing" in {
+      val userAnswers = emptyUserAnswers
+        .set(IHTPaymentReferencePage, paymentReference)
+        .success
+        .value
 
-      when(service.getSubmissionList(any(), any(), any())(using any(), any()))
-        .thenReturn(
-          Future.successful(Right(IhtpOverviewResponse(IhtpOverviewSuccess(Seq.empty))))
-        )
+      val mockInheritanceTaxOnPensionsConnector = mock[InheritanceTaxOnPensionsConnector]
+
+      when(
+        mockInheritanceTaxOnPensionsConnector.getReportByFbNumber(any(), any(), any(), any(), any(), any())(using any())
+      )
+        .thenReturn(Future.successful(Right(HttpResponse(OK, Json.toJson(userAnswers).toString))))
 
       val application = applicationBuilder(userAnswers = None, usesSession = true)
-        .overrides(bind[SubmissionListService].toInstance(service))
+        .overrides(bind[InheritanceTaxOnPensionsConnector].toInstance(mockInheritanceTaxOnPensionsConnector))
         .build()
 
       running(application) {
