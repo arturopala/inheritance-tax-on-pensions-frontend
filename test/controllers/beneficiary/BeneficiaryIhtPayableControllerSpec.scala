@@ -103,7 +103,7 @@ class BeneficiaryIhtPayableControllerSpec extends SpecBase {
         }
       }
 
-      "must redirect CheckMode submissions to check your answers when the interest amount is answered" in {
+      "must redirect CheckMode submissions to change beneficiary details when the interest amount is answered" in {
         val savedAnswers = answers
           .set(BeneficiaryIhtPayablePage(1), BigDecimal("999999999.99"))
           .success
@@ -123,7 +123,7 @@ class BeneficiaryIhtPayableControllerSpec extends SpecBase {
               .withFormUrlEncodedBody("value" -> "999,999,999.99")
           ).value
           status(result) mustBe SEE_OTHER
-          redirectLocation(result).value mustBe controllers.routes.CheckYourAnswersController.onPageLoad(srn).url
+          redirectLocation(result).value mustBe routes.ChangeBeneficiaryDetailsController.onPageLoad(srn, 1).url
         }
       }
 

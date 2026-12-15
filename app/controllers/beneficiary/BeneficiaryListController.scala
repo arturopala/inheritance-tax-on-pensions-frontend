@@ -25,7 +25,7 @@ import views.html.beneficiary.BeneficiaryListView
 import controllers.actions._
 import forms.beneficiary.BeneficiaryListFormProvider
 import viewmodels.beneficiary.BeneficiaryListItem
-import models.beneficiary.{Beneficiaries, BeneficiaryType}
+import models.beneficiary.Beneficiaries
 import models._
 import pages.beneficiary.BeneficiariesPage
 import play.api.i18n.MessagesApi
@@ -98,20 +98,11 @@ class BeneficiaryListController @Inject() (
     userAnswers: UserAnswers
   ): Either[Result, (Beneficiaries, Seq[BeneficiaryListItem])] = {
     val beneficiaries = userAnswers.get(BeneficiariesPage()).getOrElse(Beneficiaries(Nil))
-    val items = beneficiaries.beneficiaries.zipWithIndex.flatMap { case (beneficiary, index) =>
+    val items = beneficiaries.beneficiaries.zipWithIndex.flatMap { case (_, index) =>
       BeneficiaryNameHelper.fromUserAnswers(userAnswers, index).map { name =>
-        val changeUrl = beneficiary.beneficiaryType match {
-          case BeneficiaryType.Individual =>
-            routes.BeneficiaryNameController
-              .onPageLoad(srn, CheckMode, index, JourneyRole.BeneficiaryIndividual)
-              .url
-          case BeneficiaryType.Trust =>
-            routes.BeneficiaryTrustNameController.onPageLoad(srn, index, CheckMode).url
-        }
-
         BeneficiaryListItem(
           name = name,
-          changeUrl = changeUrl,
+          changeUrl = routes.ChangeBeneficiaryDetailsController.onPageLoad(srn, index).url,
           removeUrl = routes.RemoveBeneficiaryController.onPageLoad(srn, NormalMode, index).url
         )
       }

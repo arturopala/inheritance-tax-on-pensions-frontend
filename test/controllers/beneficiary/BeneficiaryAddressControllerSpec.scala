@@ -127,7 +127,7 @@ class BeneficiaryAddressControllerSpec extends SpecBase {
       }
     }
 
-    s"return to CYA after changing the $role address when its IHT amount is already saved" in {
+    s"return to change beneficiary details after changing the $role address when its IHT amount is already saved" in {
       val original = answers(role).set(BeneficiaryIhtPayablePage(1), BigDecimal("12.34")).success.value
       val service = mock[AddressLookupFrontendService]
       val userAnswersService = mock[UserAnswersService]
@@ -144,7 +144,7 @@ class BeneficiaryAddressControllerSpec extends SpecBase {
           app,
           FakeRequest(GET, routes.BeneficiaryAddressController.continue(srn, 1, CheckMode, "address-id").url)
         ).value
-        redirectLocation(result).value mustBe controllers.routes.CheckYourAnswersController.onPageLoad(srn).url
+        redirectLocation(result).value mustBe routes.ChangeBeneficiaryDetailsController.onPageLoad(srn, 1).url
       }
     }
   }

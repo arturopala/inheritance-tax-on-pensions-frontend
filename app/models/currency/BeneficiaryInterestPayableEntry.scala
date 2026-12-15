@@ -38,6 +38,6 @@ case class BeneficiaryInterestPayableEntry(index: Int) extends CurrencyEntry {
   override def nextPage(srn: Srn, mode: Mode, answers: UserAnswers): Call =
     mode match {
       case NormalMode => routes.BeneficiaryListController.onPageLoad(srn)
-      case CheckMode => controllers.routes.CheckYourAnswersController.onPageLoad(srn)
+      case CheckMode => routes.ChangeBeneficiaryDetailsController.onPageLoad(srn, index)
     }
 }

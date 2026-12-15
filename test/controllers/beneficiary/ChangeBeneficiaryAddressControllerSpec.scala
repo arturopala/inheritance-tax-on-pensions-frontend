@@ -79,7 +79,7 @@ class ChangeBeneficiaryAddressControllerSpec extends SpecBase {
         }
       }
 
-      s"must save the edited address, retain the country, and return to CYA for ${journeyRole.name}" in {
+      s"must save the edited address, retain the country, and return to change beneficiary details for ${journeyRole.name}" in {
         val mockUserAnswersService = mock[UserAnswersService]
         when(mockUserAnswersService.set(any())(using any(), any()))
           .thenReturn(Future.successful(Right(emptyUserAnswers)))
@@ -102,9 +102,7 @@ class ChangeBeneficiaryAddressControllerSpec extends SpecBase {
           val result = route(application, request).value
 
           status(result) mustBe SEE_OTHER
-          redirectLocation(result).value mustBe controllers.routes.CheckYourAnswersController
-            .onPageLoad(srn)
-            .url
+          redirectLocation(result).value mustBe routes.ChangeBeneficiaryDetailsController.onPageLoad(srn, testIndex).url
 
           val answersCaptor: ArgumentCaptor[UserAnswers] =
             ArgumentCaptor.forClass(classOf[UserAnswers])

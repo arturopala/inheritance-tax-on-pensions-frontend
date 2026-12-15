@@ -148,7 +148,7 @@ class BeneficiaryNameController @Inject() (
             controllers.beneficiary.routes.BeneficiaryHasNinoController.onPageLoad(srn, index, NormalMode)
           case CheckMode if userAnswers.get(BeneficiaryHasNinoPage(index)).isEmpty =>
             controllers.beneficiary.routes.BeneficiaryHasNinoController.onPageLoad(srn, index, CheckMode)
-          case CheckMode => routes.CheckYourAnswersController.onPageLoad(srn)
+          case CheckMode => controllers.beneficiary.routes.ChangeBeneficiaryDetailsController.onPageLoad(srn, index)
         }
       case JourneyRole.BeneficiaryTrust =>
         mode match {
@@ -156,7 +156,7 @@ class BeneficiaryNameController @Inject() (
             controllers.beneficiary.routes.BeneficiaryAddressController.start(srn, index, NormalMode)
           case CheckMode if userAnswers.get(BeneficiaryAddressPage(index)).isEmpty =>
             controllers.beneficiary.routes.BeneficiaryAddressController.start(srn, index, CheckMode)
-          case CheckMode => routes.CheckYourAnswersController.onPageLoad(srn)
+          case CheckMode => controllers.beneficiary.routes.ChangeBeneficiaryDetailsController.onPageLoad(srn, index)
         }
       case _ => routes.JourneyRecoveryController.onPageLoad()
     }

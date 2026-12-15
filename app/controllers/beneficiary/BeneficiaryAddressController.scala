@@ -72,7 +72,7 @@ class BeneficiaryAddressController @Inject() (
               updated =>
                 Redirect(mode match {
                   case CheckMode if updated.get(BeneficiaryIhtPayablePage(index)).isDefined =>
-                    controllers.routes.CheckYourAnswersController.onPageLoad(srn)
+                    routes.ChangeBeneficiaryDetailsController.onPageLoad(srn, index)
                   case _ => routes.BeneficiaryIhtPayableController.onPageLoad(srn, index, mode)
                 })
             )

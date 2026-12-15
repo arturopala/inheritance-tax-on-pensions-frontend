@@ -25,7 +25,7 @@ import forms.beneficiary.BeneficiaryListFormProvider
 import viewmodels.beneficiary.BeneficiaryListItem
 import models.beneficiary.BeneficiaryType
 import models._
-import pages.beneficiary.{BeneficiaryNamePage, BeneficiaryTrustNamePage, BeneficiaryTypePage}
+import pages.beneficiary.{BeneficiaryNamePage, BeneficiaryTypePage}
 
 class BeneficiaryListControllerSpec extends SpecBase {
 
@@ -45,9 +45,7 @@ class BeneficiaryListControllerSpec extends SpecBase {
   private lazy val listItems = Seq(
     BeneficiaryListItem(
       name = individualNameFormatted,
-      changeUrl = routes.BeneficiaryNameController
-        .onPageLoad(srn, CheckMode, testIndex, JourneyRole.BeneficiaryIndividual)
-        .url,
+      changeUrl = routes.ChangeBeneficiaryDetailsController.onPageLoad(srn, testIndex).url,
       removeUrl = routes.RemoveBeneficiaryController.onPageLoad(srn, NormalMode, testIndex).url
     )
   )
@@ -83,35 +81,6 @@ class BeneficiaryListControllerSpec extends SpecBase {
         status(result) mustEqual OK
         contentAsString(result) mustEqual
           view(form, srn, Seq.empty, 0)(using request, messages(application)).toString
-      }
-    }
-
-    "must display a trust beneficiary with the correct Change link" in {
-      val userAnswers = emptyUserAnswers
-        .set(DidPrSubmitPage, true)
-        .success
-        .value
-        .set(BeneficiaryTypePage(testIndex), BeneficiaryType.Trust)
-        .success
-        .value
-        .set(BeneficiaryTrustNamePage(testIndex), trustName)
-        .success
-        .value
-      val application = applicationBuilder(userAnswers = Some(userAnswers), usesSession = true).build()
-
-      running(application) {
-        val request = FakeRequest(GET, routeUrl)
-        val result = route(application, request).value
-        val view = application.injector.instanceOf[BeneficiaryListView]
-        val trustItem = BeneficiaryListItem(
-          name = trustName,
-          changeUrl = routes.BeneficiaryTrustNameController.onPageLoad(srn, testIndex, CheckMode).url,
-          removeUrl = routes.RemoveBeneficiaryController.onPageLoad(srn, NormalMode, testIndex).url
-        )
-
-        status(result) mustEqual OK
-        contentAsString(result) mustEqual
-          view(form, srn, Seq(trustItem), 1)(using request, messages(application)).toString
       }
     }
 

@@ -31,5 +31,35 @@ class BeneficiaryHasNinoPageSpec extends SpecBase {
     "must use the correct page name" in {
       BeneficiaryHasNinoPage(testIndex).toString mustEqual "hasNino"
     }
+
+    "must call super.cleanup when value is None" in {
+      val userAnswers = emptyUserAnswers
+
+      val result = BeneficiaryHasNinoPage(testIndex).cleanup(None, userAnswers)
+
+      result.success.value mustEqual userAnswers
+    }
+
+    "must remove no Nino reason when Nino is selected" in {
+      val userAnswers = emptyUserAnswers
+        .set(BeneficiaryNoNinoReasonPage(testIndex), testReasonNoNino)
+        .success
+        .value
+
+      val result = BeneficiaryHasNinoPage(testIndex).cleanup(Some(true), userAnswers).success.value
+
+      result.get(BeneficiaryNoNinoReasonPage(testIndex)) mustBe None
+    }
+
+    "must remove Nino when no Nino is selected" in {
+      val userAnswers = emptyUserAnswers
+        .set(BeneficiaryNinoPage(testIndex), testNino)
+        .success
+        .value
+
+      val result = BeneficiaryHasNinoPage(testIndex).cleanup(Some(false), userAnswers).success.value
+
+      result.get(BeneficiaryNinoPage(testIndex)) mustBe None
+    }
   }
 }

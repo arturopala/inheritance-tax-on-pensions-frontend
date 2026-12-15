@@ -136,9 +136,9 @@ class BeneficiaryInterestPayableEntrySpec extends SpecBase {
         routes.BeneficiaryListController.onPageLoad(srn)
     }
 
-    "must continue to check your answers in CheckMode" in {
+    "must continue to change beneficiary details in CheckMode" in {
       entry.nextPage(srn, CheckMode, individualBeneficiaryUserAnswers) mustBe
-        controllers.routes.CheckYourAnswersController.onPageLoad(srn)
+        routes.ChangeBeneficiaryDetailsController.onPageLoad(srn, testIndex)
     }
   }
 }

@@ -95,7 +95,7 @@ class ChangeBeneficiaryAddressController @Inject() (
                   for {
                     updatedAnswers <- Future.fromTry(request.userAnswers.set(BeneficiaryAddressPage(index), address))
                     _ <- userAnswersService.set(updatedAnswers)(using hc, request.request)
-                  } yield Redirect(controllers.routes.CheckYourAnswersController.onPageLoad(srn))
+                  } yield Redirect(routes.ChangeBeneficiaryDetailsController.onPageLoad(srn, index))
               )
           case None =>
             Future.successful(logAndJourneyRecovery("Beneficiary details are incomplete for change address"))

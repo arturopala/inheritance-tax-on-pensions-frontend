@@ -88,7 +88,7 @@ class BeneficiaryTrustNameController @Inject() (
       case models.CheckMode if userAnswers.get(BeneficiaryNamePage(index, BeneficiaryTrust)).isEmpty =>
         routes.BeneficiaryNameController.onPageLoad(srn, mode, index, JourneyRole.BeneficiaryTrust)
       case models.CheckMode =>
-        controllers.routes.CheckYourAnswersController.onPageLoad(srn)
+        routes.ChangeBeneficiaryDetailsController.onPageLoad(srn, index)
     }
 
   private def saveName(
