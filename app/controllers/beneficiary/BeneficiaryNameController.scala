@@ -120,7 +120,14 @@ class BeneficiaryNameController @Inject() (
 
     val updatedBeneficiary = beneficiary ++ Json.obj(
       "beneficiaryDetails" -> (details ++ Json.obj(
-        beneficiaryType -> existing.deepMerge(Json.toJson(individualName).as[JsObject])
+        beneficiaryType -> existing.deepMerge(
+          Json.obj(
+            "title" -> optionalString(individualName.title),
+            "firstForename" -> individualName.firstForename,
+            "secondForename" -> optionalString(individualName.secondForename),
+            "surname" -> individualName.surname
+          )
+        )
       ))
     )
 
@@ -133,6 +140,9 @@ class BeneficiaryNameController @Inject() (
 
   private def trustName(userAnswers: UserAnswers, index: Int, journeyRole: JourneyRole): Option[String] =
     Option.when(journeyRole == JourneyRole.BeneficiaryTrust)(userAnswers.get(BeneficiaryTrustNamePage(index))).flatten
+
+  private def optionalString(value: Option[String]): JsValue =
+    value.filter(_.nonEmpty).map(JsString.apply).getOrElse(JsNull)
 
   private[controllers] def nextPage(
     srn: Srn,
