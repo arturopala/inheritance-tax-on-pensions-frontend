@@ -16,16 +16,16 @@
 
 package controllers.beneficiary
 
-import base.SpecBase
+import play.api.test.FakeRequest
+import play.api.test.Helpers._
 import pages.{AreBeneficiariesKnownPage, IhtPayablePage, InterestPayablePage}
-import pages.beneficiary.*
+import viewmodels.CheckAnswers.beneficiary._
+import views.html.beneficiary.ChangeBeneficiaryDetailsView
+import base.SpecBase
 import models.beneficiary.BeneficiaryType
 import models.{JourneyRole, NormalMode}
-import play.api.test.FakeRequest
-import play.api.test.Helpers.*
-import viewmodels.CheckAnswers.beneficiary.*
+import pages.beneficiary._
 import viewmodels.govuk.summarylist.SummaryListViewModel
-import views.html.beneficiary.ChangeBeneficiaryDetailsView
 
 class ChangeBeneficiaryDetailsControllerSpec extends SpecBase {
   private val answersWithBeneficiary = emptyUserAnswers

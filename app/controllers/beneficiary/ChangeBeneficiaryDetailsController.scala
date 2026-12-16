@@ -30,8 +30,6 @@ import play.api.i18n.{I18nSupport, Messages, MessagesApi}
 import viewmodels.CheckAnswers.beneficiary._
 import controllers.IhtpBaseController
 
-import scala.concurrent.ExecutionContext
-
 class ChangeBeneficiaryDetailsController @Inject() (
   override val messagesApi: MessagesApi,
   identify: IdentifierAction,
@@ -41,8 +39,7 @@ class ChangeBeneficiaryDetailsController @Inject() (
   val controllerComponents: MessagesControllerComponents,
   view: ChangeBeneficiaryDetailsView,
   countryService: CountryService
-)(implicit ec: ExecutionContext)
-    extends IhtpBaseController
+) extends IhtpBaseController
     with I18nSupport {
 
   def onPageLoad(srn: Srn, index: Int): Action[AnyContent] =
