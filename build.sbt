@@ -46,6 +46,9 @@ lazy val microservice = (project in file("."))
       "-language:implicitConversions"
     ),
     libraryDependencies ++= AppDependencies(),
+    excludeDependencies ++= Seq(
+      ExclusionRule(organization = "io.jsonwebtoken", name = "jjwt-impl")
+    ),
     retrieveManaged := true,
     pipelineStages := Seq(digest),
     Assets / pipelineStages := Seq(concat),
@@ -63,7 +66,12 @@ lazy val it =
   (project in file("it"))
     .enablePlugins(PlayScala)
     .dependsOn(microservice % "test->test")
-    .settings(libraryDependencies ++= AppDependencies.test)
+    .settings(
+      libraryDependencies ++= AppDependencies.test,
+      excludeDependencies ++= Seq(
+        ExclusionRule(organization = "io.jsonwebtoken", name = "jjwt-impl")
+      )
+    )
     .settings(
       scalacOptions ++= Seq(
         "-Wconf:msg=Flag.*repeatedly:s"
